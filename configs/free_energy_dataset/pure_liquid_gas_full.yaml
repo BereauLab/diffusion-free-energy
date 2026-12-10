@@ -1,0 +1,7 @@
+# LJ fluid (paper): state points with (rho, T) inside sample_polygon (rho* <= 1.1, T* = 0.625-1.5).
+# diffusion_steps: K of the paper (even, for integrate_to_zero)
+diffusion_steps: 50
+volume: 216.0
+sample_polygon: [[0.0, 0.5], [0.0, 1.2], [1.1, 1.2], [1.1, 0.5]]
+sample_mode: "liquid_gas"
+sample_mode_args: { concentration: [1.0] }

@@ -1,0 +1,38 @@
+defaults:
+  - _self_
+  - paths: default
+  - hydra: free_energy_dataset
+
+task_name: "learn_gauge"
+name: "learn_gauge"
+
+# run whose network gets a (fresh) gauge; the network itself is not changed
+log_number: "0"
+checkpoint: last.ckpt
+# written next to `checkpoint`; the dataset scripts load it with use_gauge=true
+output: last_gauge.ckpt
+
+# GaugeOffset MLP on (t, N/n_ref[, T][, species fractions])
+gauge:
+  hidden_dim: 64
+  num_layers: 3
+  n_ref: 216.0
+  use_temperature: false
+
+# regression targets: noised training configurations, t uniform in [0, 1]
+# (1M targets + 500k fit steps: ~25 min on one GPU; fewer leave a visible leftover near t -> 0)
+targets:
+  num_samples: 1000000
+  num_val_samples: 20000
+  batch_size: 64
+
+fit:
+  steps: 500000
+  batch_size: 4096
+  lr: 1.0e-3
+  lr_min: 1.0e-5
+  # true (default, paper, Eq. (gauge)): weight the residual by sigma_min/sigma(t) (fit in U = E/sigma units); for
+  # models whose network energy is not damped at small t (interpolation_float: "none"). false: unweighted residual
+  sigma_weighted: true
+
+seed: 0

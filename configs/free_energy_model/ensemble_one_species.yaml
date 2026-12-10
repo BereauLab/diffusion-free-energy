@@ -1,0 +1,16 @@
+# Ensemble of `num_members` independently-trained copies of `member` (same
+# architecture/data, different random initialization). The ensemble mean is the free-energy
+# surface; the spread across members is an uncertainty estimate (see ExcessFreeEnergyEnsembleModel).
+#
+# train_free_energy_model.py special-cases this config (detected via the `num_members`
+# key) rather than instantiating it directly: it instantiates+trains `member` num_members
+# times, then wraps the trained models in ExcessFreeEnergyEnsembleModel and saves that as
+# the final .pt -- so it loads with the same `torch.load(path)` as a single model.
+_target_: src.models.components.free_energy_model.ExcessFreeEnergyEnsembleModel
+num_members: 5
+member:
+  _target_: src.models.components.free_energy_model.ExcessFreeEnergyModel
+  volume: 216.0
+  hidden_channels: [30, 30, 30]
+  dropout: 0.0
+  num_species: 1

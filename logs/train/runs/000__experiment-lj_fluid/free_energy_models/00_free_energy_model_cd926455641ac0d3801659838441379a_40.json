@@ -1,0 +1,81 @@
+{
+  "model_file": "00_free_energy_model_cd926455641ac0d3801659838441379a_40.pt",
+  "created": "2026-11-05T11:19:56",
+  "checkpoint": "logs/train/runs/000__experiment-lj_fluid/checkpoints/last_gauge.ckpt",
+  "dataset_file": "logs/train/runs/000__experiment-lj_fluid/free_energy_dataset_added_props/dataset_added_properties_cd926455641ac0d3801659838441379a_40_fep.h5",
+  "dataset_hash": "cd926455641ac0d3801659838441379a",
+  "equilibrium_steps": 40,
+  "num_data_points": 4096,
+  "subset_seed": 42,
+  "n_train": 4096,
+  "n_available_for_training": 4478,
+  "n_val": 497,
+  "validation_split": 0.1,
+  "best_val_loss": 3.43131396220997e-05,
+  "huber_delta": 0.03,
+  "val_huber_delta1": 3.8201054849196225e-05,
+  "best_epoch": null,
+  "is_gp": false,
+  "num_epochs": 100000,
+  "smoothness": {
+    "weight": 1e-08,
+    "order": 3,
+    "step_fraction": 0.02,
+    "points": 1024,
+    "axis_weights": null
+  },
+  "pressure_weight": 0.0,
+  "internal_energy_weight": 0.0,
+  "derivative_data_max_abs": 50.0,
+  "is_ensemble": true,
+  "dataset_flags": {
+    "use_gauge": true,
+    "corrector_method": "ghmc",
+    "ghmc_alpha": 0.9,
+    "integrate_to_zero": true,
+    "endpoint_fep": true
+  },
+  "free_energy_model": {
+    "_target_": "src.models.components.free_energy_model.ExcessFreeEnergyEnsembleModel",
+    "num_members": 5,
+    "member": {
+      "_target_": "src.models.components.free_energy_model.ExcessFreeEnergyModel",
+      "volume": 216.0,
+      "hidden_channels": [
+        30,
+        30,
+        30
+      ],
+      "dropout": 0.0,
+      "num_species": 1
+    }
+  },
+  "free_energy_dataset": {
+    "diffusion_steps": 50,
+    "volume": 216.0,
+    "sample_polygon": [
+      [
+        0.0,
+        0.5
+      ],
+      [
+        0.0,
+        1.2
+      ],
+      [
+        1.1,
+        1.2
+      ],
+      [
+        1.1,
+        0.5
+      ]
+    ],
+    "sample_mode": "liquid_gas",
+    "sample_mode_args": {
+      "concentration": [
+        1.0
+      ]
+    }
+  }
+}

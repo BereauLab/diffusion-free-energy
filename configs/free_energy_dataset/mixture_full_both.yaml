@@ -1,0 +1,9 @@
+# Symmetric binary mixture (paper): state points with (rho, T) inside sample_polygon and the mole fraction x of
+# species 0 uniform in [0, 1]. For a symmetric free-energy model the rows at x and 1 - x carry the same information,
+# but they test the symmetry of the diffusion model itself (its species embeddings are not symmetric by construction)
+# and also suit non-symmetric free-energy models. diffusion_steps: K of the paper (even, for integrate_to_zero).
+diffusion_steps: 50
+volume: 216.0
+sample_polygon: [[0.0, 0.7], [0.0, 0.95], [0.6, 0.95], [0.8, 0.7]]
+sample_mode: "full"
+sample_mode_args: { x_range: [0.0, 1.0] }

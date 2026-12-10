@@ -1,0 +1,6 @@
+# sample configuration
+diffusion_steps: 499
+volume: 216.0
+sample_polygon: [[0.0, 0.5], [0.0, 1.1], [0.7, 1.1], [1.0, 0.5]]
+sample_mode: "liquid_gas"
+sample_mode_args: { concentration: [1.0] }

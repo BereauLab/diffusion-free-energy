@@ -1,0 +1,63 @@
+defaults:
+  - _self_
+  # sampled region and free-energy model; the defaults below are the settings of the paper for the LJ fluid
+  # (mixture: free_energy_dataset=mixture_full_both free_energy_model=ensemble_two_species_symmetric
+  # num_data_points=12288). The sampling settings must be the same as for create_free_energy_dataset.py
+  - free_energy_dataset: pure_liquid_gas_full
+  - free_energy_model: ensemble_one_species
+  - mala_kappa: constant
+  - paths: default
+  - hydra: free_energy_dataset
+
+task_name: "train_free_energy_model"
+name: "train_free_energy_model"
+
+log_number: "0"
+# true (default, paper): checkpoints/last_gauge.ckpt (fitted by src/learn_gauge.py); false: no gauge; or a gauge
+# name, e.g. plain: checkpoints/last_gauge_<name>.ckpt. Every gauge gives its own dataset hash
+use_gauge: true
+# corrector for equilibrium_steps > 0: ghmc (generalized HMC; default, paper), mala (MALA with minimum image and
+# step-size cap) or mala_legacy (MALA without minimum image); mala/ghmc give their own dataset hash
+corrector_method: ghmc
+ghmc_alpha: 0.9
+# true (default, paper): the TI integral includes the last interval [0, dt] (one more integrand point at t = 0 on the
+# final samples; needs even diffusion_steps); own dataset hash. false: integral over [dt, 1]
+integrate_to_zero: true
+# corrector steps M per diffusion step (paper: 40)
+equilibrium_steps: 40
+# true (default, paper): train on the endpoint-FEP corrected free energies (dataset_added_properties_..._fep.h5,
+# written by add_props_free_energy_dataset.py with endpoint_fep: true)
+endpoint_fep: true
+# true: read the dataset with reweighted observables (..._rw.h5, add_props reweight_observables: true)
+reweight_observables: false
+# maximum number of training points (null = all). The validation set (10% of the filtered dataset, fixed
+# seed) is the same for every cap; for a fixed subset_seed, smaller caps are subsets of larger ones.
+# 4096 = LJ fluid in the paper (mixture: 12288)
+num_data_points: 4096
+# 42 = split used in the paper; another value draws a different training subset of the same size (same validation set)
+subset_seed: 42
+# training epochs of the MLP models (the best epoch by validation loss is kept)
+num_epochs: 100000
+# delta of the Huber loss on the free energy per volume (training and validation / best-epoch choice). 0.03 (default,
+# paper, ~2-3 noise widths at liquid densities) makes the few extreme rows count only linearly; 1.0: quadratic for
+# all usual residuals
+huber_delta: 0.03
+# smoothness penalty for MLP models (0 = off): weight * sum_d w_d < (d^k F / dx_d^k)^2 >, evaluated with
+# finite differences of order k = smoothness_order at smoothness_points fresh random points between the
+# training inputs per epoch; step per axis = smoothness_step_fraction * (range of that input in the training
+# data). Inputs are (densities..., T). Order 3 penalises only changes of curvature (Cv, gamma_v and the
+# phase-diagram curvature stay unbiased); order 2 biases curvature, order 1 slopes. Choose the weight so the
+# validation loss on F barely changes. smoothness_axis_weights: optional list, one weight per input.
+# 1e-8 (default): the weight of the paper
+smoothness_weight: 1.0e-8
+smoothness_order: 3
+smoothness_step_fraction: 0.02
+smoothness_points: 1024
+smoothness_axis_weights: null
+# weights of the pressure and internal-energy terms (0 = off). Only rows with finite values and
+# |P| <= derivative_data_max_abs and |U/N| <= derivative_data_max_abs enter these terms (the stored
+# averages can be ruined by single configurations with overlapping particles); all rows still enter
+# the free-energy loss.
+pressure_weight: 0.0
+internal_energy_weight: 0.0
+derivative_data_max_abs: 50.0

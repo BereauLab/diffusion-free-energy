@@ -1,0 +1,5 @@
+_target_: src.models.components.free_energy_model.ExcessFreeEnergyModel
+volume: 216.0
+hidden_channels: [16, 16, 16]
+dropout: 0.0
+num_species: 1

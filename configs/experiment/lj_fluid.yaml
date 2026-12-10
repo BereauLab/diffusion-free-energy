@@ -1,0 +1,35 @@
+# @package _global_
+
+# Diffusion model of the one-component Lennard-Jones fluid (paper, Secs. A and B): LJ potential truncated (not
+# shifted) at r_c = 3 sigma, cubic box L = 6 sigma, training data at T* = 1.25 for N = 40, 80, ..., 200.
+# Pure network energy U(x, t) = E_theta(x, t) / sigma(t) (interpolation_float: none) with linear time embedding;
+# the free energy follows from TI along the diffusion path with FEP corrections at both ends.
+
+# to execute this experiment run:
+# python src/train.py experiment=lj_fluid
+
+defaults:
+  - override /data: lj_fluid
+  - override /model: energy_diffusion
+  - override /callbacks: default
+  - override /trainer: default
+
+tags: ["canonical_mcmc", "time_embedding_linear", "no_interpolation"]
+
+seed: 42
+
+trainer:
+  min_epochs: 40
+  max_epochs: 40
+  gradient_clip_val: 0.5
+
+model:
+  net:
+    energy_net:
+      time_embedding: linear
+      time_mlp_hidden: 32
+    gauge_offset: false
+    interpolation_float: "none"
+
+data:
+  batch_size: 16

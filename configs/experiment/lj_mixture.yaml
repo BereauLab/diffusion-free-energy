@@ -1,0 +1,37 @@
+# @package _global_
+
+# Diffusion model of the symmetric binary Lennard-Jones mixture (paper, Sec. C): eps_11 = eps_22 = eps,
+# eps_12 = 0.7 eps, truncated (not shifted) at r_c = 2.5 sigma (truncation_distance in box units, sigma = L/6),
+# training data at T* = 1.25 for N = 40, 80, ..., 200 and x = 0.2, 0.4, 0.6, 0.8. Same network and path as
+# lj_fluid; the cutoff carries over to the target system of the diffusion model (target_system: ${data.model}).
+
+# to execute this experiment run:
+# python src/train.py experiment=lj_mixture
+
+defaults:
+  - override /data: lj_mixture
+  - override /model: energy_diffusion_mixture
+  - override /callbacks: default
+  - override /trainer: default
+
+tags: ["canonical_mcmc", "time_embedding_linear", "no_interpolation", "mixture", "rc2.5"]
+
+seed: 42
+
+trainer:
+  min_epochs: 40
+  max_epochs: 40
+  gradient_clip_val: 0.5
+
+model:
+  net:
+    energy_net:
+      time_embedding: linear
+      time_mlp_hidden: 32
+    gauge_offset: false
+    interpolation_float: "none"
+
+data:
+  batch_size: 64
+  model:
+    truncation_distance: "${eval: 2.5 * 1 / 6}"

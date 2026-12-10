@@ -1,0 +1,32 @@
+_target_: src.models.diffusion_module.DiffusionModule
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 1e-3
+  weight_decay: 0.0001
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.CosineAnnealingLR
+  _partial_: true
+  T_max: ${trainer.max_epochs}
+
+net:
+  _target_: src.models.components.diffusion_net.DiffusionNet
+  sigma_min: 1e-3
+  sigma_max: 0.5
+  target_system: ${data.model}
+  energy_net:
+    _target_: src.models.components.energy_net.EnergyNetAlternativeV2
+    edge_dim: 32
+    node_dim: 32
+    num_layers: 3
+    cutoff: 0.333
+    out_hidden_layers: null
+    smooth_cutoff: true
+    max_num_neighbors: null
+  free_energy_regularization: 0.0
+  interpolation_float: "none"
+
+# compile model for faster training with pytorch 2.0
+compile: false

@@ -1,0 +1,21 @@
+_target_: src.data.lj_mixture_mcmc_datamodule.LJMixtureMCMCDatamodule
+data_dir: ${paths.data_dir}
+batch_size: 64
+num_workers: 4
+pin_memory: False
+concentrations: [[1.0], [1.0], [1.0], [1.0], [1.0]]
+number_particles: [40, 80, 120, 160, 200]
+dx: [3e-5, 7e-6, 2e-6, 7e-7, 4e-7]
+num_samples_training: [30000, 30000, 30000, 30000, 30000]
+num_samples_test: [2000, 2000, 2000, 2000, 2000]
+model:
+  _target_: src.data.components.models.LJMixtureModelTruncated
+  truncation_distance: "${eval: 3.0 * 1 / 6}"
+  num_species: 1
+  sigma:
+    _target_: torch.tensor
+    data:
+      - - ${eval:"1/6"}
+  eps:
+    _target_: torch.tensor
+    data: [[0.4]]

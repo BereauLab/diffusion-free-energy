@@ -1,0 +1,41 @@
+defaults:
+  - _self_
+  # sampled region; the defaults below are the settings of the paper (LJ fluid; mixture: mixture_full_both).
+  # The sampling settings must be the same as for create_free_energy_dataset.py (they select the dataset by its hash)
+  - free_energy_dataset: pure_liquid_gas_full
+  - mala_kappa: constant
+  - paths: default
+  - hydra: free_energy_dataset
+
+task_name: "add_props_free_energy_dataset"
+name: "add_props_free_energy_dataset"
+
+log_number: "0"
+# true (default, paper): checkpoints/last_gauge.ckpt (fitted by src/learn_gauge.py); false: no gauge; or a gauge
+# name, e.g. plain: checkpoints/last_gauge_<name>.ckpt. Every gauge gives its own dataset hash
+use_gauge: true
+# corrector for equilibrium_steps > 0: ghmc (generalized HMC; default, paper), mala (MALA with minimum image and
+# step-size cap) or mala_legacy (MALA without minimum image); mala/ghmc give their own dataset hash
+corrector_method: ghmc
+ghmc_alpha: 0.9
+# true (default, paper): the TI integral includes the last interval [0, dt] (one more integrand point at t = 0 on the
+# final samples; needs even diffusion_steps); own dataset hash. false: integral over [dt, 1]
+integrate_to_zero: true
+# corrector steps M per diffusion step (paper: 40)
+equilibrium_steps: 40
+pa_hybrid_mutation_steps: null
+# true (default, paper): add exact end corrections to the stored TI free energy (FEP at the last step t=0 -> E_LJ,
+# the missing last grid interval [0, dt], and the start term for an unpinned t=1 end) and write
+# dataset_added_properties_..._fep.h5; zero for the pinned endpoint terms of the default interpolation.
+# false: output and file name without the endpoint terms
+endpoint_fep: true
+# true: pressure, internal energy, Cv and gamma_v as weighted averages with w = exp(-(E_LJ - U(x,0))/T) over the
+# stored configurations, i.e. in the LJ ensemble (for unpinned models; also drops configurations with
+# overlapping particles); plain averages and the effective sample size are kept as extra datasets; file
+# suffix "_rw" (set the same flag when training). false (default): plain averages, unchanged
+reweight_observables: false
+# true: read the "_err" dataset (create_free_energy_dataset.py free_energy_error=true) and store the standard error
+# of the free energy per row ("free_energy_sem"; bootstrap over the row's configurations, including the endpoint
+# terms with endpoint_fep; parts in "free_energy_sem_ti" / "free_energy_sem_fep"); output suffix "_err"
+free_energy_error: false
+free_energy_error_bootstrap: 200
