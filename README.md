@@ -32,9 +32,9 @@ Running the notebooks from top to bottom displays the paper figures and prints t
 
 ## Full pipeline
 
-The two systems are run with the same five steps; the run directories are numbered in the order of training (`log_number=000` for the LJ fluid, `001` for the mixture, as in `logs/`). The defaults of steps 2–5 are the settings of the paper (σ-weighted gauge fit; K = 50 diffusion steps, M = 40 GHMC corrector steps, TI over the full interval [0, 1] with the gauge and endpoint FEP; Huber loss with δ = 0.03 and smoothness weight 10⁻⁸), with the LJ fluid as the default system; for the mixture only the sampled region, the free-energy model and the number of training points are given.
+The two systems are run with the same five steps; the run directories are numbered in the order of training (`log_number=000` for the LJ fluid, `001` for the mixture, as in `logs/`). The defaults of steps 2–5 are the settings of the paper, with the LJ fluid as the default system; for the mixture only the sampled region, the free-energy model and the number of training points are given.
 
-**1. Train the diffusion model.** The MCMC training data (T\* = 1.25, N = 40, 80, ..., 200; for the mixture also x = 0.2, 0.4, 0.6, 0.8) are generated automatically on the first run and cached in `data/`.
+**1. Train the diffusion model.** The MCMC training data are generated automatically on the first run and cached in `data/`.
 
 ```bash
 python src/train.py experiment=lj_fluid       # -> logs/train/runs/000__experiment-lj_fluid
@@ -48,14 +48,14 @@ python src/learn_gauge.py log_number=000
 python src/learn_gauge.py log_number=001
 ```
 
-**3. Free-energy dataset**: TI along the diffusion path with K = 50 diffusion steps and M = 40 GHMC corrector steps, 64 trajectories per state point, at state points drawn uniformly in the region of interest. Every call adds `num_points` (default 2048) state points to the same file, so the command can be repeated or run in parallel (the file is protected by a lock). The included datasets of the paper contain 5090 (LJ) and 14 071 (mixture) state points, of which 4096 and 12 288 are used to fit the free-energy surface (step 5, after a held-out validation set of 10%).
+**3. Free-energy dataset**: TI along the diffusion path with K = 50 diffusion steps and M = 40 GHMC corrector steps, 64 trajectories per state point, at state points drawn uniformly in the region of interest. Every call adds `num_points` (default 2048) state points to the same file, so the command can be repeated or run in parallel.
 
 ```bash
 python src/create_free_energy_dataset.py log_number=000
 python src/create_free_energy_dataset.py log_number=001 free_energy_dataset=mixture_full_both
 ```
 
-**4. Endpoint free-energy perturbation** (and observables from the samples).
+**4. Endpoint free-energy perturbation**.
 
 ```bash
 python src/add_props_free_energy_dataset.py log_number=000
